@@ -65,10 +65,12 @@ Pengujian diklasifikasikan secara tegas menurut jenisnya (tidak mencampurkan uji
 
 ## 7. Inventaris Test Case dan Skrip Pengujian
 
-Seluruh berkas pengujian yang ditemukan pada repository berjumlah **21 berkas** (`19` di `backend_php/tests/` dan `3` halaman/skrip diagnostik di `frontend/diagnostics/` termasuk 1 adaptor pendukung):
-- **18 skrip pengujian otomatis CLI** (`T01`–`T18`) + pemeriksaan sintaks `php -l` (`L01`).
+Seluruh item pengujian yang diinventarisasi berjumlah **22 item pengujian**, terdiri atas:
+- **18 skrip pengujian otomatis CLI** (`T01`–`T18`).
+- **1 pemeriksaan sintaks PHP lint** (`L01` `php -l` pada 37 berkas `.php` di `backend_php/`).
 - **3 pengujian manual** (`T19` `smoke_test.php`, `T20` `argon2-self-test.html`, `T21` `crypto-worker-self-test.html`).
-- **1 modul adaptor pendukung** (`crypto_worker_node_adapter.mjs`, bukan test mandiri).
+
+Selain 22 item pengujian di atas, terdapat **1 modul adaptor pendukung** (`backend_php/tests/crypto_worker_node_adapter.mjs`) yang digunakan oleh `T14` (`crypto_worker_node_test.mjs`). Modul ini berstatus **NOT APPLICABLE** dan dicatat terpisah (tidak dihitung sebagai *test case*).
 
 ---
 
@@ -87,11 +89,13 @@ Sebelum eksekusi, setiap skrip diperiksa untuk memastikan:
 
 | Status | Jumlah | Keterangan |
 | :--- | :---: | :--- |
-| **PASS** | `18` | `17` skrip uji otomatis (`T01`–`T14`, `T16`–`T18`) + `1` pemeriksaan sintaks `php -l` (`L01`). *(Catatan: `T18` lulus tanpa flag usang Node 24)*. |
-| **FAIL** | `1` | `T15` (`folder_api_integration.mjs`) gagal pada assertion terakhir karena memakai token `user` untuk `/api/audit/verify`. |
+| **PASS** | `18` | `17` skrip uji otomatis (`T01`–`T14`, `T16`–`T18`) + `1` pemeriksaan sintaks PHP lint `php -l` (`L01`). *(Catatan: `T18` lulus tanpa flag usang Node 24)*. |
+| **FAIL** | `1` | `T15` (`folder_api_integration.mjs`) gagal karena skrip memakai token role `user` untuk endpoint `/api/audit/verify` yang mensyaratkan role `admin` (HTTP 403). |
 | **NOT RUN** | `3` | `T19` (`smoke_test.php`), `T20` (`argon2-self-test.html`), `T21` (`crypto-worker-self-test.html`) — pengujian manual. |
 | **BLOCKED** | `0` | Seluruh prasyarat (`pdo_sqlite`, `openssl`, Python, Node.js) tersedia. |
-| **NOT APPLICABLE** | `1` | `crypto_worker_node_adapter.mjs` — modul adaptor pendukung untuk `T14`. |
+
+> [!NOTE]
+> **Komponen Pendukung (Dicatat Terpisah):** `backend_php/tests/crypto_worker_node_adapter.mjs` berstatus **NOT APPLICABLE** karena merupakan modul adaptor pendukung bagi `T14` (`crypto_worker_node_test.mjs`) dan tidak dihitung dalam 22 item pengujian di atas.
 
 ### 9.2 Tabel Rinci Hasil Pengujian
 
@@ -126,7 +130,7 @@ Sebelum eksekusi, setiap skrip diperiksa untuk memastikan:
 
 1. **Temuan `FAIL` pada `T15` (`folder_api_integration.mjs`):**
    - Seluruh skenario fungsional & isolasi kepemilikan folder (baris 58–110) berjalan baik.
-   - Kegagalan terjadi tepat pada baris 111–112 karena skrip memanggil `GET /api/audit/verify` menggunakan `ownerToken` yang dibuat dengan `role: 'user'` (baris 35) dan mengharapkan HTTP `200`, sedangkan `AuditRoutes::verify()` mewajibkan peran `admin` (`HTTP 403`). Ini merupakan ketidaksesuaian skrip uji terhadap kontrol otorisasi admin yang memang seharusnya menolak `user`.
+   - Status tetap **FAIL** pada baris 111–112 karena skrip uji memanggil `GET /api/audit/verify` menggunakan `ownerToken` yang dibuat dengan `role: 'user'` (baris 35) dan mengharapkan HTTP `200`, sedangkan `AuditRoutes::verify()` mensyaratkan `role: 'admin'` dan mengembalikan **HTTP 403**. Kegagalan ini disebabkan oleh ketidaksesuaian skrip uji terhadap kontrol otorisasi admin dan **tidak** menunjukkan bahwa *hash-chain* audit benar-benar rusak.
 2. **Catatan Kompatibilitas Perintah `T18` pada Node.js v24.22.1:**
    - Flag `--experimental-default-type=module` yang tercantum di `README.md` ditolak oleh Node.js v24.22.1 (`EXIT=9`). Menjalankan `node frontend/diagnostics/crypto-rewrap-test.mjs` secara langsung lulus (`EXIT=0`).
 3. **Catatan `PHP Deprecated` pada `T08` (`mfa_challenge_lock_test.php`):**
