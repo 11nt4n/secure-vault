@@ -159,7 +159,9 @@ API client sekarang mempertahankan pesan error dari backend. Login dengan userna
 Untuk menguji kompatibilitas browser secara terpisah, jalankan aplikasi lalu buka `http://127.0.0.1:5173/diagnostics/argon2-self-test.html`. Tes ini memakai passphrase diagnostik sementara, tidak menyentuh brankas, dan tidak menghubungi backend.
 
 
-## Build V6 — privasi metadata dan transaksi file
+> **Catatan Identitas Build:** Bagian `Build V6` (`NATIVE-V6-2026.11.02`) dan `Build V7` / `Build V9` (`NATIVE-V9-2026.11.04`) di bawah ini adalah **catatan riwayat build historis**. Penanda build frontend yang aktif pada implementasi saat ini adalah `APP_BUILD = 'NATIVE-V3-Folders:06.11.2026'` di `frontend/js/app.js` (diperbarui pada commit `f904c43`), yang berfungsi sebagai stempel build UI internal dan **bukan** *release version* resmi (belum tersedia *Git release tag*). Penanda build frontend tersebut berbeda dari versi skema SQLite (`PRAGMA user_version = 2`) dan versi hash audit (`hash_version = 3`). Penanda statis pada `/diagnostics/argon2-self-test.html`, `argon2-self-test.js`, dan pesan error `frontend/js/crypto.js` masih memerlukan tindak lanjut penyelarasan terpisah.
+
+## Build V6 — privasi metadata dan transaksi file (Catatan Historis)
 
 Build ini menggunakan identitas `NATIVE-V6-2026.11.02` serta query cache `v=6`. Fingerprint SHA-256 plaintext tidak lagi dikirim atau disimpan oleh API. Saat database dibuka, field `plaintext_sha256` legacy dihapus dari record aktif; autentikasi konten mengandalkan tag AES-GCM per chunk dan AAD yang mengikat ID file serta indeks chunk. Catatan: file backup JSON lama yang disimpan terpisah tidak diubah otomatis dan perlu ditangani sesuai kebijakan retensi/backup.
 
@@ -188,7 +190,7 @@ Rantai hash yang hanya berada di database lokal masih dapat dibangun ulang oleh 
 Checkpoint memverifikasi HMAC dan kecocokan prefix rantai audit hingga sequence yang ditambatkan. Perlindungannya bergantung pada penyimpanan checkpoint dan secret HMAC di luar kendali administrator host aplikasi.
 
 
-## Build V7 — streaming download, crypto worker, dan CSP hardening
+## Build V7 — streaming download, crypto worker, dan CSP hardening (Catatan Historis)
 
 Build V9 memakai identitas `NATIVE-V9-2026.11.04` serta cache query `v=9`. Operasi AES-GCM untuk enkripsi/dekripsi per chunk dipindahkan ke ES Module Web Worker; Argon2id tetap dijalankan pada jalur browser yang sebelumnya terbukti stabil dan belum diklaim berjalan di Worker. Buffer plaintext/ciphertext sementara dibersihkan setelah pekerjaan chunk selesai.
 

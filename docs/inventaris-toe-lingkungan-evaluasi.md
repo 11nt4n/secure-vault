@@ -27,7 +27,7 @@
 | Atribut TOE | Nilai Aktual pada Repository |
 | :--- | :--- |
 | **Nama TOE** | Secure Vault (*Zero-Knowledge 3-Layer Envelope Encryption Web Application*) |
-| **Identitas Build Frontend** | `APP_BUILD = 'NATIVE-V3-Folders:06.11.2026'` (`frontend/js/app.js`) |
+| **Identitas Build Frontend Aktif** | `APP_BUILD = 'NATIVE-V3-Folders:06.11.2026'` (`frontend/js/app.js`, commit `f904c43` — stempel build UI internal, bukan *release version* resmi; berbeda dari catatan build historis `NATIVE-V6-2026.11.02` / `NATIVE-V9-2026.11.04` di `README.md`) |
 | **Versi Skema Basis Data** | Skema Relasional SQLite v2 (`PRAGMA user_version = 2`, `backend_php/db/schema_sqlite.sql`) |
 | **Versi Rantai Audit** | `hash_version = 3` (SHA3-512, dengan kompatibilitas baca/verifikasi V1 & V2) |
 | **Release Tag Git** | `[Perlu ditetapkan]` (saat ini belum terdapat Git *release tag* pada repository) |
@@ -200,7 +200,7 @@ Sesuai [Panduan Instalasi](panduan-instalasi-konfigurasi-aman.md), [SOP Backup d
 
 1. **Persetujuan Batas TOE:** Pengesahan resmi dari pemilik produk/evaluator atas daftar komponen `TOE-01`–`TOE-09` dan pemisahan `SUP-*` / `ENV-*` / `LEG-01`.
 2. **Spesifikasi Lingkungan Operasional/Evaluasi (`[Perlu ditetapkan]`):** OS produksi resmi, spesifikasi minimum CPU/RAM/disk, versi browser minimum, serta arsitektur reverse proxy/HTTPS produksi.
-3. **Penetapan Versi Rilis Resmi:** Pembuatan *Git release tag* dan sinkronisasi penanda versi antara `APP_BUILD` (`frontend/js/app.js`) dan catatan `README.md`.
+3. **Penetapan Versi Rilis Resmi:** Pembuatan *Git release tag* resmi (mengingat `APP_BUILD` pada `frontend/js/app.js` hanya penanda build UI internal), serta tindak lanjut terpisah untuk menyelaraskan penanda build statis pada `frontend/diagnostics/argon2-self-test.*` dan pesan error `frontend/js/crypto.js`.
 4. **Pembersihan Artefak Legacy:** Keputusan apakah artefak `LEG-01` (`frontend/src/`, `start_production.bat`, `backend_php/.env.example`) akan diarsipkan atau dihapus sebelum evaluasi formal.
 
 ---

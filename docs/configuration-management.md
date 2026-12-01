@@ -58,7 +58,7 @@ Repository resmi (`https://github.com/11nt4n/secure-vault.git`) terorganisasi de
 Dalam praktik aktual saat ini, **baseline** ditentukan secara manual melalui **hash commit pada branch `main`** dan penanda internal kode:
 - **Baseline Repository:** Commit tertentu pada branch `main` (mis. `f375b07` untuk fitur *persistent local database*, atau commit dokumentasi terbaru).
 - **Baseline Skema Database:** `PRAGMA user_version = 2` pada `backend_php/db/schema_sqlite.sql` dan `Database.php`.
-- **Baseline Build Frontend:** Konstanta `APP_BUILD` pada `frontend/js/app.js` (saat ini `'NATIVE-V3-Folders:06.11.2026'`).
+- **Baseline Build Frontend Aktif:** Konstanta `APP_BUILD` pada `frontend/js/app.js` (`'NATIVE-V3-Folders:06.11.2026'`, diperbarui pada commit `f904c43`) sebagai penanda build UI internal, bukan *release version* resmi.
 - **Baseline Format Audit:** `hash_version = 3` (SHA3-512) pada `Audit.php` dan `Database::seed()`.
 
 **Belum tersedia:** mekanisme *Git release tag* (`git tag -l` saat ini kosong) maupun *release branch* formal. Penetapan baseline rilis bertanda *tag* direkomendasikan untuk diterapkan sebelum rilis produksi.
@@ -95,9 +95,9 @@ Berdasarkan pemeriksaan `git branch -a`, `git log`, dan `git log -1 --format="%G
 ## 9. Identifikasi Versi dan Rilis
 
 Identifikasi versi saat ini tersebar pada beberapa penanda teknis:
-- **Versi Aplikasi Frontend:** `APP_BUILD` pada `frontend/js/app.js` (`'NATIVE-V3-Folders:06.11.2026'`) serta parameter *cache-busting* pada `frontend/index.html` (`styles.css?v=35`, `argon2-bundled.min.js?v=9`, `js/app.js?v=43`). *(Catatan: `README.md` juga menyebut `Build V6`, `Build V7`, dan `Build V9` pada catatan riwayat).*
-- **Versi Skema Database:** `PRAGMA user_version = 2` (`schema_sqlite.sql` & `Database.php`).
-- **Versi Hash Audit:** `hash_version = 3` (`Audit.php`).
+- **Penanda Build Frontend Aktif:** `APP_BUILD` pada `frontend/js/app.js` (`'NATIVE-V3-Folders:06.11.2026'`, commit `f904c43`) beserta parameter *cache-busting* pada `frontend/index.html` (`styles.css?v=35`, `argon2-bundled.min.js?v=9`, `js/app.js?v=43`). Penanda ini merupakan stempel build internal dan **bukan** *release version* resmi. Sementara itu, `NATIVE-V6-2026.11.02` dan `NATIVE-V9-2026.11.04` pada `README.md` merupakan catatan build historis, sedangkan penanda statis pada `frontend/diagnostics/argon2-self-test.*` dan `frontend/js/crypto.js` masih memerlukan tindak lanjut terpisah.
+- **Versi Skema Database:** `PRAGMA user_version = 2` (`schema_sqlite.sql` & `Database.php`) — pengenal terpisah dari build frontend.
+- **Versi Hash Audit:** `hash_version = 3` (`Audit.php`) — pengenal terpisah dari build frontend dan skema database.
 - **Release Tag Git:** **Belum tersedia** (`git tag -l` kosong). Disarankan mengadopsi *Semantic Versioning* melalui *annotated tag* (`vX.Y.Z`) pada setiap rilis resmi.
 
 ---
