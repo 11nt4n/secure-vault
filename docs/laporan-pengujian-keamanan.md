@@ -180,3 +180,24 @@ Berdasarkan eksekusi aktual pada tanggal 30 November 2026 terhadap commit `1ee11
   - [SOP Flaw Remediation](sop-flaw-remediation.md)
   - [Configuration Management](configuration-management.md)
   - [Dokumentasi Perbaikan Sistem](perbaikan/README.md)
+
+---
+
+## 16. Tindak Lanjut Pengujian Ulang Temuan F-05 (1 Desember 2026)
+
+Catatan hasil historis tanggal 30 November 2026 pada commit `1ee1196` (termasuk status `FAIL` pada `T15` sebelum perbaikan skrip uji) **dipertahankan utuh** pada Bagian 9–14. Berikut hasil pengujian ulang setelah perbaikan skrip `T15` dan pembaruan perintah Node.js pada tanggal **1 Desember 2026** (berbasis commit `1a58b46` + perubahan lokal `F-05` di lingkungan terisolasi):
+
+- **Perbaikan yang Diuji:**
+  - `backend_php/tests/folder_api_integration.mjs`: Menambahkan pembuatan akun uji ber-role `admin` pada seed terisolasi, memverifikasi bahwa `GET /api/audit/verify` dengan `ownerToken` (`role: 'user'`) ditolak dengan **HTTP 403**, dan memverifikasi `GET /api/audit/verify` dengan `adminToken` (`role: 'admin'`) mengembalikan **HTTP 200** (`isValid === true`). Kontrol otorisasi backend (`AuditRoutes::verify()`) tidak diubah.
+  - `README.md`, `docs/panduan-instalasi-konfigurasi-aman.md`, `docs/sop-flaw-remediation.md`: Menghapus flag usang `--experimental-default-type=module` untuk perintah `node frontend/diagnostics/crypto-rewrap-test.mjs` pada Node.js `v24.22.1`.
+
+| ID | Perintah yang Dijalankan | Hasil | Output Aktual |
+| :--- | :--- | :--- | :--- |
+| `T15` (Ulang) | `node backend_php/tests/folder_api_integration.mjs` | **PASS** | `PASS: create/list/nest/upload/delete folder, isolasi pemilik, dan audit.` (`EXIT=0`) |
+| `T18` (Ulang) | `node frontend/diagnostics/crypto-rewrap-test.mjs` | **PASS** | `PASS: re-wrap works; long-lived Master Key remains non-extractable; old KEK is rejected; AES-GCM round-trip and incremental SHA-256 vectors pass.` (`EXIT=0`) |
+| `T05` (Regresi) | `python backend_php/tests/security_stage1.py` | **PASS** | `non-admin blocked; administrator promotion works only through CLI \| malformed JWT rejected \| arbitrary CORS origin is not reflected` (`EXIT=0`) |
+| `T06` (Regresi) | `python backend_php/tests/security_stage2.py` | **PASS** | `deleting completed and incomplete uploads releases quota \| 5 MiB ciphertext chunk uploads with matched PHP upload limits \| corrupt database fails closed without reset; audit v1->v2 migration verifies` (`EXIT=0`) |
+| `T07` (Regresi) | `php backend_php/tests/audit_sha3_compat_test.php` | **PASS** | `RINGKASAN HASIL TEST: 29 PASSED, 0 FAILED` (`EXIT=0`) |
+| `T01` (Regresi) | `python backend_php/tests/frontend_security_static.py` | **PASS** | `Upload/download memakai helper worker dan jalur unduh streaming. \| Buffer plaintext/ciphertext sementara dibersihkan di worker. \| Tidak ada pemuatan seluruh file melalui file.arrayBuffer().` (`EXIT=0`) |
+
+*(Catatan: Pengujian manual `T19`–`T21` tetap berstatus `NOT RUN`, dan hasil pengujian ulang ini tetap tidak menggantikan kebutuhan uji browser E2E otomatis maupun penetration testing independen).*

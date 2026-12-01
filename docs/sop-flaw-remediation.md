@@ -144,7 +144,7 @@ Perbaikan tidak boleh dianggap selesai sebelum seluruh tahap pengujian berikut l
    php backend_php/tests/mfa_challenge_lock_test.php
    php backend_php/tests/audit_sha3_compat_test.php
    php backend_php/tests/persistent_storage_recovery_test.php
-   node --experimental-default-type=module frontend/diagnostics/crypto-rewrap-test.mjs
+   node frontend/diagnostics/crypto-rewrap-test.mjs
    python backend_php/tests/frontend_security_static.py
    python backend_php/tests/security_stage1.py
    python backend_php/tests/security_stage2.py

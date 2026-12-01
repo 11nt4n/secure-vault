@@ -395,7 +395,7 @@ Setelah sistem berjalan, pastikan daftar periksa keamanan berikut terpenuhi:
   ```
 - [ ] **Pengujian regresi keamanan (untuk audit/pengujian sebelum rilis):**
   ```bash
-  node --experimental-default-type=module frontend/diagnostics/crypto-rewrap-test.mjs
+  node frontend/diagnostics/crypto-rewrap-test.mjs
   php backend_php/tests/mfa_challenge_lock_test.php
   python backend_php/tests/security_stage1.py
   python backend_php/tests/security_stage2.py

@@ -32,11 +32,11 @@ async function freePort() {
 }
 
 try {
-  const seed = `require $argv[1].'/backend_php/config.php'; require $argv[1].'/backend_php/db/Database.php'; require $argv[1].'/backend_php/utils/Jwt.php'; $db=Database::getInstance(); foreach (['owner','other'] as $name) { $id=Database::generateUuid(); $db->addUser(['id'=>$id,'username'=>$name,'email'=>$name.'@example.test','role'=>'user','is_active'=>1,'session_version'=>0,'storage_quota_bytes'=>1000000,'storage_used_bytes'=>0]); echo Jwt::sign(['id'=>$id,'username'=>$name,'email'=>$name.'@example.test','role'=>'user','sv'=>0], JWT_SECRET, 3600), PHP_EOL; }`;
+  const seed = `require $argv[1].'/backend_php/config.php'; require $argv[1].'/backend_php/db/Database.php'; require $argv[1].'/backend_php/utils/Jwt.php'; $db=Database::getInstance(); foreach ([['owner','user'],['other','user'],['admin','admin']] as [$name,$role]) { $id=Database::generateUuid(); $db->addUser(['id'=>$id,'username'=>$name,'email'=>$name.'@example.test','role'=>$role,'is_active'=>1,'session_version'=>0,'storage_quota_bytes'=>1000000,'storage_used_bytes'=>0]); echo Jwt::sign(['id'=>$id,'username'=>$name,'email'=>$name.'@example.test','role'=>$role,'sv'=>0], JWT_SECRET, 3600), PHP_EOL; }`;
   const created = spawnSync('php', ['-r', seed, root], { env, encoding:'utf8' });
   assert(created.status === 0, `Gagal menyiapkan akun uji: ${created.stderr}`);
-  const [ownerToken, otherToken] = created.stdout.trim().split(/\r?\n/);
-  assert(ownerToken && otherToken, 'Token akun uji tidak tersedia.');
+  const [ownerToken, otherToken, adminToken] = created.stdout.trim().split(/\r?\n/);
+  assert(ownerToken && otherToken && adminToken, 'Token akun uji tidak tersedia.');
 
   const port = await freePort();
   const base = `http://127.0.0.1:${port}/api`;
@@ -108,7 +108,9 @@ try {
   assert(code === 200, 'Subfolder kosong gagal dihapus.');
   [code] = await api('DELETE', `/folders/${rootId}`, ownerToken);
   assert(code === 200, 'Folder root kosong gagal dihapus.');
-  [code, result] = await api('GET', '/audit/verify', ownerToken);
+  [code] = await api('GET', '/audit/verify', ownerToken);
+  assert(code === 403, 'Pengguna biasa tidak boleh mengakses verifikasi audit.');
+  [code, result] = await api('GET', '/audit/verify', adminToken);
   assert(code === 200 && result.isValid === true, 'Rantai audit rusak setelah operasi folder.');
   console.log('PASS: create/list/nest/upload/delete folder, isolasi pemilik, dan audit.');
 } finally {
