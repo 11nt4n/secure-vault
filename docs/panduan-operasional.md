@@ -149,9 +149,9 @@ Brankas harus dalam keadaan terbuka sebelum membuat folder atau mengunggah berka
   1. Pilih berkas lewat tombol **Pilih Berkas** atau tarik & letakkan (*drag & drop*) ke area unggah.
   2. Isi atau ubah **Label / Tag Virtual Terenkripsi** (pisahkan dengan koma).
   3. Klik **Enkripsi Sisi-Klien & Unggah**.
-  4. **Batasan:** Ukuran berkas 1 byte hingga **500 MB** (`524.288.000` byte). Ekstensi executable/script berbahaya (`.exe`, `.dll`, `.bat`, `.cmd`, `.ps1`, `.vbs`, `.js`, `.php`, `.sh`, `.jar`, `.apk`, dll.) serta berkas dengan *file signature* (*magic bytes*) yang tidak sesuai ekstensi (PDF, PNG, JPG/JPEG, GIF, ZIP, DOCX, XLSX) akan ditolak di sisi klien.
+  4. **Batasan:** Ukuran berkas 1 byte hingga **500 MiB** (`524.288.000` byte; label tampilan UI mencantumkan `500 MB`). Ekstensi executable/script berbahaya (`.exe`, `.dll`, `.bat`, `.cmd`, `.ps1`, `.vbs`, `.js`, `.php`, `.sh`, `.jar`, `.apk`, dll.) serta berkas dengan *file signature* (*magic bytes*) yang tidak sesuai ekstensi (PDF, PNG, JPG/JPEG, GIF, ZIP, DOCX, XLSX) akan ditolak di sisi klien.
 - **Mengunggah Folder:** Klik **+ Baru → Upload folder** (didukung pada browser berbasis Chromium seperti Chrome atau Edge melalui `webkitdirectory`).
-  - Batas maksimal **1.000 berkas** per pemilihan, kedalaman struktur folder maksimal 20 tingkat, dan maksimal 500 MB per berkas.
+  - Batas maksimal **1.000 berkas** per pemilihan, kedalaman struktur folder maksimal 20 tingkat, dan maksimal **500 MiB** (`524.288.000` byte) per berkas.
   - Subfolder kosong tidak terbaca oleh pemilih folder browser; buat subfolder kosong secara manual melalui **Folder baru**.
 
 ### 6.3 Melihat Daftar, Pratinjau, dan Mengedit Metadata Berkas
@@ -173,7 +173,7 @@ Brankas harus dalam keadaan terbuka sebelum membuat folder atau mengunggah berka
 2. **KEK** membungkus **Master Key** (`AES-256-KW`).
 3. Setiap berkas/folder memiliki **DEK** acak 256-bit yang dibungkus oleh **Master Key**.
 4. Nama berkas, tag, dan nama folder dienkripsi memakai **AES-256-GCM**.
-5. Isi berkas dipecah menjadi potongan (*chunk*) **5 MB** dan masing-masing dienkripsi dengan **AES-256-GCM** menggunakan IV 12-byte acak dan AAD `{file_id}-{chunk_index}` untuk mencegah manipulasi atau penukaran urutan potongan.
+5. Isi berkas dipecah menjadi potongan (*chunk*) **5 MiB** (`5.242.880` byte; label tampilan UI mencantumkan `5 MB`) dan masing-masing dienkripsi dengan **AES-256-GCM** menggunakan IV 12-byte acak dan AAD `{file_id}-{chunk_index}` untuk mencegah manipulasi atau penukaran urutan potongan.
 
 ---
 
@@ -242,7 +242,7 @@ Menu **Jejak Audit** hanya tersedia untuk **Administrator** (`GET /api/audit` da
 - Melakukan pemeriksaan kesiapan sistem (`production_readiness.php`) dan rekonsiliasi penyimpanan (`php backend_php/scripts/reconcile_storage.php` dalam mode *dry-run*) bila diperlukan.
 
 > [!NOTE]
-> Prosedur lengkap *backup*, *restore*, dan penanganan insiden belum disusun sebagai SOP terpisah dalam dokumen ini dan **perlu didokumentasikan pada dokumen terpisah** (skrip utilitas CLI seperti `backup_sqlite.php`, `verify_sqlite_backup.php`, dan `reconcile_storage.php` tersedia di `backend_php/scripts/`).
+> Prosedur lengkap *backup*, *restore*, dan penanganan insiden keamanan tersedia pada dokumen terpisah: [SOP Backup dan Restore](prosedur-backup-restore.md) dan [SOP Penanganan Insiden Keamanan](sop-penanganan-insiden-keamanan.md).
 
 ---
 
@@ -254,7 +254,7 @@ Menu **Jejak Audit** hanya tersedia untuk **Administrator** (`GET /api/audit` da
 | **MFA bermasalah** | Kode OTP salah; jam perangkat tidak sinkron; kode yang sama dipakai ulang dalam 30 detik; atau tantangan MFA kedaluwarsa (> 20 menit) / terkunci (5x salah). | Pastikan jam ponsel/perangkat sinkron otomatis. Tunggu pergantian kode 6 digit berikutnya (30 detik). Jika tantangan kedaluwarsa/terkunci, klik **Kembali ke Login** lalu ulangi login dari awal. |
 | **Email undangan tidak diterima** | Email masuk ke folder Spam; tautan kedaluwarsa (> 24 jam); atau SMTP server bermasalah. | Minta pengguna memeriksa folder Spam. Jika belum diterima atau kedaluwarsa, Administrator dapat menekan **Kirim Ulang Aktivasi** di **Konsol Admin**. Pastikan SMTP server aktif dan diuji dengan `php backend_php/scripts/test_smtp.php`. |
 | **Verifikasi email gagal** | Tautan aktivasi tidak lengkap/terpotong; sudah kedaluwarsa (> 24 jam); sudah pernah dipakai; atau sudah digantikan tautan baru. | Minta Administrator menekan **Kirim Ulang Aktivasi** dan gunakan tautan terbaru. Jika terkena pembatasan percobaan aktivasi, tunggu 15 menit. |
-| **Gagal mengunggah atau mengunduh berkas** | Brankas masih terkunci; ukuran berkas > 500 MB; ekstensi diblokir; *signature* berkas tidak cocok; kuota penuh; atau *chunk* terputus/gagal verifikasi integritas. | Pastikan status brankas **Brankas terbuka**, ukuran berkas ≤ 500 MB, dan jenis berkas diizinkan. Periksa sisa kuota di sidebar. Untuk unggahan yang terputus (*Unggahan belum lengkap*), hapus entri tersebut lalu unggah ulang. |
+| **Gagal mengunggah atau mengunduh berkas** | Brankas masih terkunci; ukuran berkas > 500 MiB (`524.288.000` byte); ekstensi diblokir; *signature* berkas tidak cocok; kuota penuh; atau *chunk* terputus/gagal verifikasi integritas. | Pastikan status brankas **Brankas terbuka**, ukuran berkas ≤ 500 MiB (`524.288.000` byte; label UI `500 MB`), dan jenis berkas diizinkan. Periksa sisa kuota di sidebar. Untuk unggahan yang terputus (*Unggahan belum lengkap*), hapus entri tersebut lalu unggah ulang. |
 | **Brankas tidak dapat dibuka** | *Passphrase* salah; atau browser memblokir Web Crypto / WebAssembly / diakses melalui HTTP non-localhost. | Periksa kembali *passphrase* brankas (ingat: tidak ada fitur reset *passphrase* jika lupa). Pastikan akses melalui `http://127.0.0.1:5173` / `localhost` atau `https://`, dan uji kompatibilitas browser melalui `/diagnostics/argon2-self-test.html`. |
 | **Aplikasi tidak dapat diakses** | Server PHP backend (port 5000) atau frontend (port 5173) belum dijalankan, atau terblokir firewall/CORS. | Jalankan ulang aplikasi (`start_all_php.bat` atau terminal backend & frontend). Periksa `http://127.0.0.1:5000/api/health` dan pastikan origin browser terdaftar pada `SECURE_VAULT_CORS_ORIGINS`. |
 
@@ -263,7 +263,7 @@ Menu **Jejak Audit** hanya tersedia untuk **Administrator** (`GET /api/audit` da
 ## 11. Batasan Operasional
 
 1. **Tidak Ada Pemulihan *Passphrase*:** Karena arsitektur *Zero-Knowledge*, Administrator maupun server tidak dapat memulihkan *passphrase* brankas pengguna yang lupa. Kehilangan *passphrase* berarti kehilangan akses ke seluruh berkas di brankas tersebut.
-2. **Batas Ukuran dan Format Unggahan:** Maksimal **500 MiB** per berkas (dengan chunk 5 MB, maksimal 100 chunk per berkas), maksimal **1.000 berkas** per unggahan folder, dan batas **50 MiB** untuk pratinjau di browser.
+2. **Batas Ukuran dan Format Unggahan:** Maksimal **500 MiB** (`524.288.000` byte) per berkas (dengan chunk **5 MiB** / `5.242.880` byte, maksimal 100 chunk per berkas; label tampilan UI mencantumkan `500 MB` / `5 MB`), maksimal **1.000 berkas** per unggahan folder, dan batas **50 MiB** untuk pratinjau di browser.
 3. **Pemindaian Malware Terbatas:** Validasi unggahan di browser hanya memeriksa ekstensi berisiko, karakter nama file, dan *magic bytes* beberapa format umum. Server hanya menerima *ciphertext* sehingga tidak dapat menjalankan antivirus pada *plaintext*.
 4. **Dukungan Browser:** Unggah folder (`webkitdirectory`) dan *streaming download* (`showSaveFilePicker`) bekerja optimal pada browser berbasis Chromium (Chrome/Edge). Browser tanpa `showSaveFilePicker` memakai fallback *Blob* yang dapat memakan RAM lebih besar untuk berkas > 100 MB.
 5. **Penguncian Brankas Otomatis:** Brankas otomatis terkunci setelah **15 menit** tidak aktif, sehingga pengguna harus memasukkan ulang *passphrase* untuk mendekripsi berkas.

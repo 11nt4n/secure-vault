@@ -220,7 +220,7 @@ Repository menyediakan mekanisme **Audit Anchor** berbasis CLI (**bukan proses o
    - Hentikan sementara layanan jika diduga terjadi manipulasi basis data.
    - Catat nomor urut `brokenSequence` dan pesan error dari `Audit::verifyChain()`.
    - Bandingkan basis data aktif dengan salinan cadangan SQLite terverifikasi dan checkpoint *Audit Anchor* eksternal.
-   - *SOP penanganan insiden keamanan menyeluruh belum tersedia di repository — Perlu verifikasi / dokumentasi terpisah.*
+   - Ikuti prosedur eskalasi, preservasi bukti, dan penanganan lanjutan pada [SOP Penanganan Insiden Keamanan](sop-penanganan-insiden-keamanan.md) (Skenario 6) serta [SOP Backup dan Restore](prosedur-backup-restore.md).
 
 ---
 
